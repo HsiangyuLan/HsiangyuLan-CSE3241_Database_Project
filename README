@@ -1,0 +1,32 @@
+CSE3241 FINAL PROJECT SUBMISSION // Group 8 
+Names: Names: Ja’lyn Jones, Hsiangyu Lan, Kishan Patel
+
+Table of Contents: 
+  1. FinalProjectApp.zip: The final project JAVA application. This contains all of the functionality described within 
+  the project requirements. 
+     - NOTE: The .jar needs to be uploaded again to the project. To do so, right - click on the project name in 
+     Eclipse > Build Path > Configure Build Path > Classpath > Add External JARs (and the .jar is also included within 
+     the .zip file)
+
+  2. FinalProjectDatabase.db: The final project database. It is already included within the .zip file of the Java 
+  application. 
+
+  3. CSE 3241 - Final Report - Group 08.pdf - The final report document. Contains all of the requirements and 
+  documentation specified in the guidelines.
+
+  4. CreateQueries.txt: The text file used to create queries in the database. 
+
+  5. Populate.txt: The file used to populate the tables in the database.
+
+  6. Queries.txt, ExtraQueries.txt, AdvancedQueries.txt: Text files containing all required and additional queries for 
+  our database, as specified in the project requirements. 
+
+  7. 3421 Checkpoint01.pdf, 3241 Checkpoint 02.pdf, 3241 Checkpoint 04.pdf: Submission files turned in for the 
+  previous checkpoints
+
+  8. CSV files.zip: Contains all of the CSV files for all of the tables in our database. There includes a folder with 
+  and without headers. 
+
+  9. CSE 3241 Project Rubric.pdf: The rubric for the final project. 
+
+  10. Final Report Description.pdf: The document detailing the requirements for the final project. 

@@ -1,0 +1,88 @@
+ /* J: Provide a list of member names, along with the total combined amount of all 
+items they have rented out. */
+SELECT C.First_name, C.Last_name, count(R.Rental_ID)
+FROM COMMUNITY_MEMBER1 as C JOIN RENTALS_1 AS R ON C.User_ID = R.User_ID
+GROUP BY R.User_ID;
+
+/* K: Provide a list of member names and email addresses for members who have rented more equipment
+than the average member. */
+SELECT C.First_name, C.Last_name, C.Email
+FROM COMMUNITY_MEMBER1 AS C JOIN RENTALS_1 AS R ON C.User_ID = R.User_ID
+GROUP BY C.User_ID, C.First_name, C.Last_name, C.Email
+HAVING COUNT(R.Rental_ID) > (
+    SELECT AVG(rental_count)
+    FROM (SELECT COUNT(R.Rental_ID) AS rental_count
+        FROM RENTALS_1 AS R
+        GROUP BY R.User_ID));
+
+/* L: Provide a list of the equipment in the database and associated total copies rented to members, sorted
+from the equipment that has been rented the most to the equipment that has been rented the least. */
+SELECT E.Eserial_number, E.Description, count(R.Equipment_SN) AS Times_rented
+FROM EQUIPMENT_1 AS E JOIN RENTALS_1 AS R ON E.Eserial_number = R.Equipment_SN
+GROUP BY E.Eserial_number
+ORDER BY Times_rented DESC;
+
+/* M: Provide a list of the drones in the database and the total number of miles flown,
+sorted from the ones that have delivered the highest number of items to the ones that
+delivered the lowest. */
+SELECT D.Dserial_number, SUM(D.Miles_Flown) AS Total_Miles_Flown
+FROM DRONES_1 AS D JOIN RENTALS_1 AS R ON D.Dserial_number = R.Drone_SN
+GROUP BY D.Dserial_number
+ORDER BY COUNT(R.Rental_ID) DESC;
+
+/* N: Find the most popular manufacturer in the database 
+(i.e. the one who has had the most rented items) */
+SELECT M.Name, COUNT(R.Rental_ID) AS RentedItemCount
+FROM RENTALS_1 AS R JOIN EQUIPMENT_1 AS E ON R.Equipment_SN = E.Eserial_number
+JOIN MANUFACTURER AS M ON E.Manufacturer = M.Name
+GROUP BY M.Name
+ORDER BY RentedItemCount DESC
+LIMIT 1;
+
+/* O: Find the most used item in the database, use the running rented time of the item to calculate
+and provide also the number of times the item has been rented out. The output should be ordered from
+the highest running rented time to the lowest. */
+SELECT E.Eserial_number, E.Description , SUM(julianday(R.End_date) - julianday(R.Start_date)) AS Days_Rented, COUNT(R.Rental_ID) AS Times_Rented
+FROM RENTALS_1 AS R JOIN EQUIPMENT_1 AS E ON R.Equipment_SN = E.Eserial_number
+GROUP BY E.Eserial_number
+ORDER BY SUM(julianday(R.End_date) - julianday(R.Start_date)) DESC
+LIMIT 1;
+
+/* P: Provide the names and phones of members who have rented out anything by the most demanded
+equipment in the database */
+WITH MostDemandedEquipment AS (
+    SELECT Equipment_SN, COUNT(*) AS RentalCount
+    FROM RENTALS_1
+    GROUP BY Equipment_SN
+    ORDER BY RentalCount DESC
+    LIMIT 1
+)
+SELECT CM.First_name, CM.Last_name, Phone
+FROM COMMUNITY_MEMBER1 AS CM
+JOIN RENTALS_1 AS R ON CM.User_ID = R.User_ID
+JOIN MostDemandedEquipment AS MDE ON R.Equipment_SN = MDE.Equipment_SN;
+
+/* Q: Provide a list of manufacturers who provided the items rented out by members who have rented more
+items than the average customer */
+WITH AverageRentals AS (
+    SELECT AVG(RentalCount) AS AvgRentalCount
+    FROM (
+        SELECT User_ID, COUNT(*) AS RentalCount
+        FROM RENTALS_1
+        GROUP BY User_ID
+    ) AS RentalCounts
+),
+AboveAverageMembers AS (
+    SELECT User_ID
+    FROM (
+        SELECT User_ID, COUNT(*) AS RentalCount
+        FROM RENTALS_1
+        GROUP BY User_ID
+    ) AS MemberRentals
+    WHERE RentalCount > (SELECT AvgRentalCount FROM AverageRentals)
+)
+SELECT DISTINCT M.Name AS Manufacturer
+FROM EQUIPMENT_1 AS E
+JOIN RENTALS_1 AS R ON E.Eserial_number = R.Equipment_SN
+JOIN AboveAverageMembers AS AAM ON R.User_ID = AAM.User_ID
+JOIN MANUFACTURER AS M ON E.Manufacturer = M.Name;

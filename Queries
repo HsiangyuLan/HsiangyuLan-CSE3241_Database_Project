@@ -1,0 +1,37 @@
+/* 1. Find all equipment types manufactured by "Example_Manufacturer" after the “year” (ex: 2020). */
+SELECT EQUIPMENT_1.Type
+FROM EQUIPMENT_1
+JOIN EQUIPMENT_2 ON EQUIPMENT_1.Model = EQUIPMENT_2.Model WHERE EQUIPMENT_2.Manufacturer = 'Example_Manufacturer' AND EQUIPMENT_2.Year > 2020;
+
+/* 2. Retrieve all equipment and their checkout dates for a specified member. */
+SELECT E.Description AS Equipment_Description, R.Start_date AS Checkout_Date
+FROM RENTALS_1 R JOIN EQUIPMENT_1 E ON R.Equipment_SN = E.Eserial_number
+WHERE R.User_ID = 'specified_member';
+
+/* 3. List all drones by weight capacity and their unique identifiers with 2 or fewer units held by a warehouse. */
+SELECT D2.Weight_capacity, D1.Dserial_number
+FROM DRONES_1 AS D1 JOIN DRONES_2 AS D2 ON D1.Model = D2.Model AND D1.Manufacturer = D2.Manufacturer JOIN WAREHOUSE_1 AS W ON D1.Location = W.WarehouseID 
+GROUP BY D1.Dserial_number, D2.Weight_capacity
+HAVING COUNT(D1.Dserial_number) <= 2;
+
+/* 4. List all members who live more than 15 miles from the warehouse and checked out equipment delivered by a specified drone. */
+SELECT CM.User_ID, E.Type AS EquipmentType
+FROM COMMUNITY_MEMBER1 CM JOIN RENTALS_1 R ON CM.User_ID = R.User_ID JOIN DRONES_1 D ON R.Drone_SN = D.Dserial_number JOIN EQUIPMENT_1 E ON R.Equipment_SN = E.Eserial_number
+WHERE D.Dserial_number = 'specified_drone';
+
+/* 5. Find the total number of unique drones that have picked up items checked out on a specified address. */
+SELECT COUNT(DISTINCT R.Drone_SN) AS Unique_Drones_Count
+FROM RENTALS_1 R JOIN COMMUNITY_MEMBER1 CM ON R.User_ID = CM.User_ID 
+WHERE CM.Address = 'specified_address';
+
+/*  6. Find the member who has checked out the most equipment and the total number of items checked out. */
+SELECT CM.User_ID, COUNT(R.Equipment_SN) AS TotalItems
+FROM RENTALS_1 AS R JOIN COMMUNITY_MEMBER1 AS CM ON R.User_ID = CM.User_ID GROUP BY CM.User_ID
+ORDER BY TotalItems DESC
+LIMIT 1;
+
+/* 7. Find the total quantity of equipment purchases in the last 6 months by type, with total dollar amount and average weight. */
+SELECT E.Type AS Equipment_Type, SUM(PO.Quantity) AS Total_Quantity, SUM(PO.Value) AS Total_Dollar_Amount, AVG(E2.Weight) AS Average_Weight
+FROM PURCHASE_ORDERS PO JOIN EQUIPMENT_1 E ON PO.Element_type = E.Type JOIN EQUIPMENT_2 E2 ON E.Description = E2.Description
+WHERE PO.Est_arrivalTime >= date('now', '-6 months')
+GROUP BY E.Type;

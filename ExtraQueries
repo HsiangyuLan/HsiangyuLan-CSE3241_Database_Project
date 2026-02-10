@@ -1,0 +1,20 @@
+/* 1. List all equipment that requires maintenance within the next 30 days. */
+SELECT E.Eserial_number AS EquipmentID, E.Description 
+FROM MAINTENANCE AS M JOIN EQUIPMENT_1 AS E ON M.Equipment_SN = E.Eserial_number 
+WHERE M.Date < DATE('now', '+30 days');
+
+/* 2. Find the total number of rentals made by members in the past year. */
+SELECT R.User_ID, COUNT(R.Rental_ID) AS TotalRentals
+FROM RENTALS_1 AS R
+WHERE R.Start_date > date('now', '-1 year')
+GROUP BY R.User_ID;
+
+/* 3. Display the total number of rentals per warehouse for the past month. */
+SELECT W.WarehouseID, COUNT(R.Rental_ID) AS TotalRentals 
+FROM RENTALS_1 AS R JOIN EQUIPMENT_1 AS E ON R.Equipment_SN = E.Eserial_number JOIN WAREHOUSE_1 AS W ON E.Location = W.WarehouseID
+WHERE R.Start_date > DATE('now', '-1 month')
+GROUP BY W.WarehouseID;
+
+
+
+
